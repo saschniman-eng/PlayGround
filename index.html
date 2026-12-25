@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b18" />
+  <title>Cosmic Rocket League</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main id="game-shell">
+    <div id="game-view" aria-label="3D cosmic soccer arena"></div>
+    <div class="vignette"></div>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Cosmic Rocket League home"><span class="brand-mark">✦</span><span>COSMIC <b>ROCKET</b> LEAGUE</span></a>
+      <div class="match-pill"><span class="live-dot"></span> EXHIBITION MATCH <i>•</i> 1V1</div>
+      <button class="icon-button" id="sound-toggle" aria-label="Toggle sound">♫ <span>SOUND ON</span></button>
+    </header>
+    <section class="scoreboard" aria-label="Scoreboard">
+      <div class="team team-blue"><span class="team-name">NOVA</span><span class="score" id="player-score">0</span></div>
+      <div class="match-clock"><div id="clock">5:00</div><span id="period-label">REGULATION</span></div>
+      <div class="team team-orange"><span class="score" id="ai-score">0</span><span class="team-name">ORBIT</span></div>
+    </section>
+    <div class="gravity-status"><span class="gravity-icon">◉</span><span>GRAVITY FLIP</span><b id="gravity-clock">60</b><span class="gravity-unit">SEC</span></div>
+    <div class="side-status"><span class="status-label">ARENA</span><b>ION-7</b><span class="status-divider"></span><span class="status-label">SPEED</span><b id="speed-readout">0</b><small>KM/H</small></div>
+    <div id="kickoff" class="overlay-card kickoff-card">
+      <div class="eyebrow"><span></span> SEASON 01 · COSMIC CIRCUIT</div>
+      <h1>OWN THE<br><em>ORBIT.</em></h1>
+      <p>One arena. One rival. Five minutes to make history.</p>
+      <button class="primary-button" id="play-button">ENTER THE ARENA <span>↗</span></button>
+      <div class="quick-controls"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> DRIVE</span><span><kbd>SHIFT</kbd> BOOST</span><span><kbd>SPACE</kbd> JUMP</span></div>
+    </div>
+    <div id="goal-flash" class="goal-flash"><span>GOAL!</span><small id="goal-caption">WHAT A SHOT</small></div>
+    <div id="match-result" class="overlay-card result-card" hidden><div class="eyebrow">FULL TIME</div><h2 id="result-title">VICTORY</h2><p id="result-copy">The cosmos belongs to you.</p><button class="primary-button" id="rematch-button">PLAY AGAIN <span>↗</span></button></div>
+    <div class="boost-panel"><div class="boost-head"><span>BOOST</span><b id="boost-number">100</b></div><div class="boost-track"><div class="boost-fill" id="boost-fill"></div><span class="boost-glint"></span></div><div class="boost-foot"><span>ENERGY RESERVE</span><span id="boost-state">READY</span></div></div>
+    <div class="pad-hint" id="pad-hint">✦ ENERGY CORE RECHARGED</div>
+    <div class="bottom-info"><span class="connection"><i></i> ONLINE</span><span>ION-7 · DEEP SPACE CIRCUIT</span><span>FPS <b id="fps">60</b></span></div>
+    <div class="touch-controls" aria-label="Touch controls">
+      <div class="touch-dpad"><button data-control="left">◀</button><button data-control="forward">▲</button><button data-control="back">▼</button><button data-control="right">▶</button></div>
+      <div class="touch-actions"><button data-control="jump">JUMP</button><button data-control="boost">BOOST</button></div>
+    </div>
+    <div id="toast" class="toast"></div>
+  </main>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
