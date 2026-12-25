@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <title>Paws & Acceleration</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="game-shell" aria-label="Paws and Acceleration cat racing game">
+    <canvas id="game" aria-label="Top-down cat racing track"></canvas>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">🐾</span><div><strong>PAWS <i>&</i> ACCELERATION</strong><small>THE GREAT CATNAP GRAND PRIX</small></div></div>
+      <div class="race-status"><span class="live-dot"></span><span id="status-text">PRACTICE PAD · GRID OPEN</span></div>
+      <button class="icon-btn" id="sound-toggle" aria-label="Toggle sound">🔊</button>
+    </header>
+    <section class="race-card glass">
+      <div class="card-kicker">YOUR RACE</div>
+      <div class="race-number"><span id="position">1</span><small> / 5</small></div>
+      <div class="position-label" id="position-label">POLE POSITION</div>
+      <div class="rule"></div>
+      <div class="stat-row"><span>🏁 LAP</span><b id="lap">0 <small>/ 2</small></b></div>
+      <div class="stat-row"><span>⏱ TIME</span><b id="timer">00:00.0</b></div>
+      <div class="progress-track"><i id="race-progress"></i></div>
+      <div class="track-note"><span class="mini-flag">🏁</span><span id="progress-label">GRID · 0%</span></div>
+    </section>
+    <section class="vehicle-card glass">
+      <div class="vehicle-icon" id="vehicle-icon">🏎️</div>
+      <div><div class="card-kicker">CURRENT RIDE</div><strong id="vehicle-name">PAWSCHE 911</strong><small id="vehicle-subtitle">SPORTS CAR · SMOOTH ROAD</small></div>
+      <span class="swap-tag">AUTO-SWAP</span>
+    </section>
+    <section class="speed-card glass">
+      <div class="speed-readout"><strong id="speed">000</strong><small>KM/H</small></div>
+      <div class="speed-meter"><i id="speed-meter"></i></div>
+      <div class="boost-label"><span>💨 HAIRBALL BOOST</span><span id="boost-state">READY · SPACE</span></div>
+      <div class="boost-meter"><i id="boost-meter"></i></div>
+    </section>
+    <aside class="leaderboard glass">
+      <div class="card-kicker">THE OTHER FUR-MULA 1 DRIVERS</div>
+      <div id="leader-list"></div>
+    </aside>
+    <div class="toast" id="toast">MEOW!</div>
+    <div class="start-screen" id="start-screen">
+      <div class="intro-card">
+        <div class="intro-eyebrow"><span>✦</span> 5 CATS. 1 VERY CONFUSED GOOSE. <span>✦</span></div>
+        <h1>PAWS &<br><em>ACCELERATION</em></h1>
+        <p class="intro-copy">The world's fluffiest racing league is back. Keep your paws on the wheel and your dignity in the litter box.</p>
+        <div class="intro-facts"><span>🌴 JUNGLE</span><b>→</b><span>🏜️ DESERT</span><b>→</b><span>❄️ SNOW</span><b>→</b><span>⛰️ PEAKS</span></div>
+        <button id="start-button" class="start-button">START YOUR ENGINES <span>→</span></button>
+        <div class="start-hint">2 LAPS · 4 BIOMES · QUESTIONABLE AERODYNAMICS</div>
+      </div>
+    </div>
+    <div class="finish-screen hidden" id="finish-screen">
+      <div class="finish-card"><div class="finish-emoji" id="finish-emoji">🏆</div><div class="card-kicker">CHECKERED FLAG</div><h2 id="finish-title">PAWSOME WORK!</h2><p id="finish-copy">You outran the pack and only shed a little.</p><button class="start-button" id="again-button">RACE AGAIN <span>↻</span></button></div>
+    </div>
+    <div class="controls-hint"><span class="keycap">W</span><span class="keycap">↑</span> ACCELERATE <span class="hint-sep">·</span><span class="keycap">S</span><span class="keycap">↓</span> BRAKE <span class="hint-sep">·</span><span class="keycap">A</span><span class="keycap">D</span> STEER <span class="hint-sep">·</span><span class="keycap space-key">SPACE</span> HAIRBALL BOOST</div>
+    <div class="touch-controls" aria-label="Touch racing controls">
+      <div class="touch-steer"><button data-control="left" aria-label="Steer left">◀</button><button data-control="right" aria-label="Steer right">▶</button></div>
+      <div class="touch-drive"><button data-control="brake" aria-label="Brake">BRAKE</button><button data-control="boost" aria-label="Hairball boost">💨</button><button data-control="accelerate" aria-label="Accelerate">GO!</button></div>
+    </div>
+    <div class="map-stamp">CIRCUIT OF NINE LIVES <span>•</span> 8.4 KM</div>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
