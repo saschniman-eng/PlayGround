@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"/>
+<title>Among Orbit</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111f;font-family:Arial,system-ui;color:white;touch-action:none}
+canvas{display:block;width:100%;height:100%}
+#hud{position:fixed;inset:0;pointer-events:none}.top{position:absolute;top:20px;left:20px;display:flex;gap:12px;align-items:center}.taskbox{background:rgba(8,16,31,.82);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 14px;min-width:220px;box-shadow:0 8px 25px rgba(0,0,0,.25)}.taskbox small{display:block;color:#91a2bd;font-weight:bold;text-transform:uppercase;letter-spacing:1.5px;font-size:10px}.taskbox b{font-size:15px}.bar{height:5px;background:#263a56;border-radius:5px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#57e6c1;transition:.3s}
+#room{position:absolute;top:20px;right:20px;padding:10px 14px;border-radius:12px;background:rgba(8,16,31,.82);border:1px solid rgba(255,255,255,.12);font-size:13px;color:#bac6d8}#objective{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);padding:11px 18px;border-radius:20px;background:rgba(8,16,31,.82);border:1px solid rgba(255,255,255,.12);font-weight:bold;font-size:13px}.prompt{position:absolute;left:50%;bottom:85px;transform:translateX(-50%);padding:9px 14px;border-radius:10px;background:#e4b63b;color:#172038;font-weight:bold;opacity:0;transition:.15s}#minimap{position:absolute;right:20px;bottom:20px;width:150px;height:150px;border-radius:50%;background:rgba(6,14,28,.75);border:2px solid rgba(180,210,255,.2);overflow:hidden}.dot{position:absolute;width:7px;height:7px;border-radius:50%;background:#65daff}.you{background:#fff;box-shadow:0 0 8px white}.crew{position:absolute;width:5px;height:5px;border-radius:50%;background:#ff657c}
+#menu{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(7,17,31,.72),rgba(10,23,43,.92));backdrop-filter:blur(8px)}.card{text-align:center}.card h1{font-size:52px;margin:0 0 8px;text-shadow:0 8px 30px #000}.card p{color:#adbed3;margin:0 0 26px}.card button{pointer-events:auto;border:0;border-radius:12px;padding:14px 34px;background:#62e0bd;color:#09233a;font-weight:bold;font-size:16px;cursor:pointer;box-shadow:0 10px 35px rgba(98,224,189,.25)}
+#controls{position:fixed;display:none;left:18px;bottom:18px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);touch-action:none}#stick{position:absolute;width:58px;height:58px;border-radius:50%;left:36px;top:36px;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.25)}#action{position:fixed;display:none;right:24px;bottom:30px;width:76px;height:76px;border-radius:50%;border:2px solid rgba(255,255,255,.2);background:rgba(98,224,189,.3);color:white;font-weight:bold;touch-action:none}#vignette{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 100px rgba(0,0,0,.45)}
+@media(max-width:800px),(pointer:coarse){#controls,#action{display:block}.top{top:10px;left:10px}.taskbox{min-width:160px}#room,#minimap{display:none}#objective{bottom:10px;font-size:11px}.prompt{bottom:96px}.card h1{font-size:38px}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas><div id="vignette"></div><div id="hud">
+<div class="top"><div class="taskbox"><small>Tasks</small><b id="taskText">0 / 5 complete</b><div class="bar"><i id="taskBar"></i></div></div></div><div id="room">The Skeld · Upper Hall</div>
+<div id="objective">Find 5 modules and complete them</div><div id="prompt" class="prompt">Press E to interact</div><div id="minimap"><i class="dot you" id="youDot"></i></div>
+<div id="menu"><div class="card"><h1>AMONG ORBIT</h1><p>Complete all systems · Survive the station</p><button id="start">Start Mission</button></div></div>
+</div><div id="controls"><div id="stick"></div></div><button id="action">USE</button>
+<script>
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');let W,H,DPR;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*DPR;canvas.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}addEventListener('resize',resize);resize();
+const world={w:2200,h:1500};const player={x:1100,y:750,a:0,vx:0,vy:0,skin:'#64d1ff',completed:false};
+const stations=[{x:350,y:420,n:'Oxygen',c:'#62dfb7',done:false},{x:1760,y:340,n:'Wiring',c:'#ffc95a',done:false},{x:1760,y:1120,n:'Fuel',c:'#ff8366',done:false},{x:420,y:1180,n:'Navigation',c:'#b68cff',done:false},{x:1080,y:1250,n:'Scanner',c:'#68baff',done:false}];
+const crew=[{x:720,y:650,c:'#e85c75',a:1},{x:1450,y:880,c:'#58d68d',a:2},{x:920,y:400,c:'#f1c40f',a:3},{x:1400,y:450,c:'#9b59b6',a:4},{x:570,y:930,c:'#ff9f43',a:5}];
+let camera={x:0,y:0};let keys={},started=false,won=false,near=null,taskCount=0,shake=0;
+addEventListener('keydown',e=>{keys[e.key.toLower?e.key.toLowerCase():e.key]=true;if(e.key==='e'||e.key==='E')interact()});addEventListener('keyup',e=>keys[e.key.toLower?e.key.toLowerCase():e.key]=false);
+canvas.addEventListener('pointerdown',e=>{if(!started)return; const r=canvas.getBoundingClientRect(); player.tx=e.clientX-r.left+camera.x;player.ty=e.clientY-r.top+camera.y});
+function interact(){if(!near||near.done||won)return;near.done=true;taskCount++;shake=12;document.getElementById('taskText').textContent=taskCount+' / 5 complete';document.getElementById('taskBar').style.width=(taskCount*20)+'%';if(taskCount===5){won=true;document.getElementById('objective').textContent='All systems restored — YOU WIN!';setTimeout(()=>{document.getElementById('menu').style.display='flex';document.querySelector('.card h1').textContent='MISSION COMPLETE';document.querySelector('.card p').textContent=taskCount+' systems restored';document.querySelector('.card button').textContent='Play Again'},700)}}
+document.getElementById('start').onclick=()=>{if(won){stations.forEach(s=>s.done=false);crew.forEach((c,i)=>{c.x=[720,1450,920,1400,570][i];c.y=[650,880,400,450,930][i]});taskCount=0;won=false;player.x=1100;player.y=750;document.getElementById('taskText').textContent='0 / 5 complete';document.getElementById('taskBar').style.width='0';document.querySelector('.card h1').textContent='AMONG ORBIT';document.querySelector('.card p').textContent='Complete all systems · Survive the station';document.querySelector('.card button').textContent='Start Mission'}started=true;document.getElementById('menu').style.display='none'};document.getElementById('action').onclick=interact;
+// Touch joystick
+const controls=document.getElementById('controls'),stick=document.getElementById('stick');let joy={x:0,y:0},jid=null;controls.addEventListener('pointerdown',e=>{jid=e.pointerId;controls.setPointerCapture(jid);updateJoy(e)});controls.addEventListener('pointermove',e=>{if(e.pointerId===jid)updateJoy(e)});controls.addEventListener('pointerup',()=>{jid=null;joy.x=joy.y=0;stick.style.transform='translate(0,0)'});
+function updateJoy(e){const r=controls.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy)||1,m=Math.min(38,len);joy.x=dx/len*m/38;joy.y=dy/len*m/38;stick.style.transform=`translate(${dx/len*m}px,${dy/len*m}px)`}
+function sx(x){return x-camera.x}function sy(y){return y-camera.y}
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(sx(x),sy(y),w,h)}
+function roundRect(x,y,w,h,r,c){ctx.beginPath();ctx.roundRect(sx(x),sy(y),w,h,r);ctx.fillStyle=c;ctx.fill()}
+function wall(x,y,w,h){ctx.save();ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=12;ctx.shadowOffsetY=10;roundRect(x,y,w,h,18,'#263650');ctx.restore();roundRect(x+10,y+10,w-20,h-20,12,'#324760')}
+function drawCrew(c){let x=sx(c.x),y=sy(c.y);ctx.save();ctx.translate(x,y);ctx.scale(.85,.85);ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(0,28,25,8,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=c.c;ctx.beginPath();ctx.roundRect(-18,-28,36,56,17);ctx.fill();ctx.fillStyle='#9ed2e4';ctx.beginPath();ctx.roundRect(-11,-20,30,16,8);ctx.fill();ctx.fillStyle='#d9f4fb';ctx.beginPath();ctx.roundRect(-7,-18,15,10,5);ctx.fill();ctx.restore()}
+function drawPlayer(){let x=sx(player.x),y=sy(player.y);ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(performance.now()/220)*.025);ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(0,33,29,9,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=player.skin;ctx.beginPath();ctx.roundRect(-22,-34,44,67,20);ctx.fill();ctx.fillStyle='#9ed2e4';ctx.beginPath();ctx.roundRect(-14,-24,38,20,10);ctx.fill();ctx.fillStyle='#daf5fa';ctx.beginPath();ctx.roundRect(-10,-22,20,12,6);ctx.fill();ctx.fillStyle=player.skin;ctx.fillRect(-28,10,12,20);ctx.fillRect(20,10,12,20);ctx.restore()}
+function drawStation(s){let x=sx(s.x),y=sy(s.y);ctx.save();ctx.translate(x,y);ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(0,38,38,12,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=s.done?'#65b69f':'#455a78';ctx.beginPath();ctx.roundRect(-34,-28,68,58,12);ctx.fill();ctx.fillStyle=s.done?'#91f0c9':s.c;ctx.beginPath();ctx.arc(-12,-7,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#17243a';ctx.fillRect(10,-20,14,38);ctx.fillStyle=s.done?'#57d9a5':'#efbe4f';ctx.fillRect(13,-16,8,8);ctx.restore()}
+function loop(t){if(started&&!won){let dx=0,dy=0;if(keys.w||keys.arrowup)dy-=1;if(keys.s||keys.arrowdown)dy+=1;if(keys.a||keys.arrowleft)dx-=1;if(keys.d||keys.arrowright)dx+=1;dx+=joy.x;dy+=joy.y;let len=Math.hypot(dx,dy);if(len>1){dx/=len;dy/=len}let nx=player.x+dx*3.4,ny=player.y+dy*3.4;if(nx>90&&nx<world.w-90)player.x=nx;if(ny>110&&ny<world.h-90)player.y=ny;if(dx||dy)player.a=Math.atan2(dy,dx);near=null;for(const s of stations){let d=Math.hypot(player.x-s.x,player.y-s.y);if(d<70&&!s.done){near=s;break}}document.getElementById('prompt').style.opacity=near?'1':'0'}
+ camera.x+=(player.x-W/2-camera.x)*.08;camera.y+=(player.y-H/2-camera.y)*.08;camera.x=Math.max(0,Math.min(world.w-W,camera.x));camera.y=Math.max(0,Math.min(world.h-H,camera.y));
+ if(shake>0){shake--;camera.x+=(Math.random()-.5)*shake*.15;camera.y+=(Math.random()-.5)*shake*.15}
+ ctx.clearRect(0,0,W,H);ctx.fillStyle='#0b1830';ctx.fillRect(0,0,W,H);
+ // floor grid
+ ctx.fillStyle='#14294b';ctx.fillRect(sx(80),sy(100),world.w-160,world.h-200);ctx.strokeStyle='rgba(115,155,190,.09)';ctx.lineWidth=1;for(let x=80;x<world.w;x+=90){ctx.beginPath();ctx.moveTo(sx(x),sy(100));ctx.lineTo(sx(x),sy(world.h-100));ctx.stroke()}for(let y=100;y<world.h;y+=90){ctx.beginPath();ctx.moveTo(sx(80),sy(y));ctx.lineTo(sx(world.w-80),sy(y));ctx.stroke()}
+ // central corridor
+ ctx.fillStyle='#1d3456';ctx.fillRect(sx(160),sy(620),1880,220);ctx.strokeStyle='#2f4a70';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(sx(160),sy(620));ctx.lineTo(sx(2040),sy(620));ctx.moveTo(sx(160),sy(840));ctx.lineTo(sx(2040),sy(840));ctx.stroke();
+ // room partitions
+ wall(220,250,290,260);wall(1650,220,300,250);wall(260,1020,320,260);wall(1520,1010,330,280);wall(930,1080,300,250);
+ // glowing path lights
+ ctx.fillStyle='#55ddbd';for(let x=250;x<2000;x+=180){ctx.globalAlpha=.65;ctx.beginPath();ctx.roundRect(sx(x),sy(718),70,8,4);ctx.fill()}ctx.globalAlpha=1;
+ stations.forEach(drawStation);crew.forEach(c=>{drawCrew(c);c.x+=Math.sin(t/1800+c.a)*.12;c.y+=Math.cos(t/2100+c.a)*.12});drawPlayer();
+ // minimap
+ const mini=document.getElementById('minimap');mini.querySelectorAll('.crew-dot').forEach(e=>e.remove());crew.forEach(c=>{let d=document.createElement('i');d.className='crew-dot';d.style.cssText=`position:absolute;width:4px;height:4px;border-radius:50%;background:#ff657c;left:${c.x/world.w*150}px;top:${c.y/world.h*150}px`;mini.appendChild(d)});document.getElementById('youDot').style.left=(player.x/world.w*150-3)+'px';document.getElementById('youDot').style.top=(player.y/world.h*150-3)+'px';
+ requestAnimationFrame(loop)}requestAnimationFrame(loop);
+</script>
+</body>
+</html>
