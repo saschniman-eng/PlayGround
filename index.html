@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Aero City Flight Simulator</title>
+  <style>
+    :html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#87c8ef;font-family:Arial,sans-serif}
+    canvas{display:block;width:100%;height:100%;touch-action:none}
+    #hud{position:fixed;inset:0;pointer-events:none;color:white;text-shadow:0 2px 3px #1a3a55}
+    .topbar{position:absolute;left:20px;right:20px;top:16px;display:flex;justify-content:space-between;align-items:flex-start}
+    .brand{font-weight:900;font-size:20px;letter-spacing:1px}.brand small{display:block;font-size:11px;color:#dcefff;letter-spacing:3px}
+    .stats{display:flex;gap:8px}.stat{min-width:82px;background:rgba(18,55,78,.72);border:1px solid rgba(255,255,255,.35);border-radius:9px;padding:7px 10px}.stat span{display:block;font-size:9px;text-transform:uppercase;letter-spacing:1.5px;opacity:.75}.stat b{font-size:17px}
+    #crosshair{position:absolute;left:50%;top:50%;width:70px;height:70px;transform:translate(-50%,-50%);border:1px solid rgba(255,255,255,.45);border-radius:50%}#crosshair:before,#crosshair:after{content:'';position:absolute;background:rgba(255,255,255,.8)}#crosshair:before{width:18px;height:2px;left:26px;top:34px}#crosshair:after{width:2px;height:18px;left:34px;top:26px}
+    #compass{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);width:220px;height:38px;overflow:hidden;background:linear-gradient(90deg,transparent,rgba(20,54,75,.65) 25%,rgba(20,54,75,.65) 75%,transparent);text-align:center;border-radius:20px}.heading{font-weight:bold;font-size:14px;padding-top:5px}.ticks{color:#d9efff;font-size:10px;margin-top:3px}
+    #stall{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);display:none;font-size:24px;font-weight:900;color:#ffcf67;text-shadow:0 3px 5px #5b2a00}
+    #mini{position:absolute;right:20px;bottom:20px;width:150px;height:150px;border-radius:50%;background:rgba(20,55,77,.78);border:2px solid rgba(255,255,255,.5);overflow:hidden}.mini-map{position:absolute;width:100%;height:100%;opacity:.7;background:linear-gradient(30deg,transparent 49%,rgba(255,255,255,.5) 49%,rgba(255,255,255,.5) 51%,transparent 51%),linear-gradient(120deg,transparent 49%,rgba(255,255,255,.25) 49%,rgba(255,255,255,.25) 51%,transparent 51%)}#planeDot{position:absolute;left:72px;top:68px;width:8px;height:16px;background:#ffb832;clip-path:polygon(50% 0,100% 80%,57% 70%,50% 100%,43% 70%,0 80%)}
+    #controls{position:absolute;left:20px;bottom:20px;display:flex;gap:8px;pointer-events:auto}.control-btn{width:48px;height:48px;border:1px solid rgba(255,255,255,.55);border-radius:50%;background:rgba(18,55,78,.72);color:white;font-size:20px;touch-action:none}#resetBtn{width:auto;border-radius:24px;padding:0 14px;font-size:11px;font-weight:bold}
+    #start{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,rgba(25,93,138,.35),rgba(10,33,51,.72));pointer-events:auto}.panel{width:min(390px,calc(100% - 40px));background:rgba(20,47,65,.88);border:1px solid rgba(255,255,255,.28);border-radius:18px;padding:26px;text-align:center;box-shadow:0 18px 50px rgba(0,20,40,.35)}.panel h1{margin:0 0 6px;font-size:36px}.panel p{color:#cfe7f5;font-size:13px;line-height:1.6}#flyBtn{border:0;border-radius:24px;background:#ffb02d;color:#173247;font-weight:900;font-size:14px;padding:13px 30px;margin-top:8px;cursor:pointer}.keys{margin-top:16px;font-size:11px;color:#d6eaf5}.keys b{color:white}
+    @media(max-width:700px){.topbar{left:10px;right:10px}.brand{font-size:15px}.stats{gap:3px}.stat{min-width:58px;padding:5px 6px}.stat b{font-size:13px}#mini{width:105px;height:105px;right:10px;bottom:80px}.mini-map{transform:scale(.7)}#planeDot{left:49px;top:44px}#controls{left:10px;bottom:12px}.control-btn{width:44px;height:44px}#compass{bottom:18px;width:150px}.panel h1{font-size:29px}}
+  </style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud">
+  <div class="topbar"><div class="brand">AERO CITY <small>FLIGHT SIMULATOR</small></div><div class="stats"><div class="stat"><span>Speed</span><b id="speed">124</b></div><div class="stat"><span>Altitude</span><b id="alt">650</b></div><div class="stat"><span>Throttle</span><b id="thr">72%</b></div></div></div>
+  <div id="crosshair"></div><div id="stall">STALL WARNING</div>
+  <div id="compass"><div class="heading" id="heading">NE · 045°</div><div class="ticks">W · 270　　N　　90 · E</div></div>
+  <div id="mini"><div class="mini-map"></div><div id="planeDot"></div></div>
+  <div id="controls"><button class="control-btn" id="left">◀</button><button class="control-btn" id="right">▶</button><button class="control-btn" id="up">▲</button><button class="control-btn" id="down">▼</button><button class="control-btn" id="resetBtn">RESET</button></div>
+  <div id="start"><div class="panel"><h1>AERO CITY</h1><p>Fly above a dense coastal city and airport. Keep the nose level, manage your throttle, and explore.</p><button id="flyBtn">START FLIGHT</button><div class="keys"><b>W/S</b> pitch · <b>A/D</b> turn · <b>Shift/Ctrl</b> throttle · <b>R</b> reset</div></div></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const canvas=document.getElementById('game');
+let renderer,scene,camera,plane,clouds=[],props=[];
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap}catch(e){document.body.innerHTML='<p style="padding:30px;color:white">WebGL unavailable</p>';throw e}
+scene=new THREE.Scene();scene.background=new THREE.Color(0x89c8e8);scene.fog=new THREE.Fog(0x89c8e8,900,2300);
+camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,5000);
+scene.add(new THREE.HemisphereLight(0xdaf3ff,0x6a8057,1.15));const sun=new THREE.DirectionalLight(0xfff1c4,1.7);sun.position.set(-500,900,-300);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=sun.shadow.camera.bottom=-900;sun.shadow.camera.right=sun.shadow.camera.top=900;scene.add(sun);
+
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(2600,2600),new THREE.MeshLambertMaterial({color:0x78a95b}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+// Roads and runway
+function box(w,h,d,x,y,z,color,rx=0,rz=0){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color}));m.position.set(x,y,z);m.rotation.x=rx;m.rotation.z=rz;m.receiveShadow=true;m.castShadow=true;scene.add(m);return m}
+function planeLine(w,d,x,z,color){return box(w,.03,d,x,.04,z,color)}
+for(let i=-1000;i<=1000;i+=180){planeLine(16,2600,i,0,0x6d7776);planeLine(2600,16,0,i,0x6d7776)}
+planeLine(16,2600,-360,0,0xd1b96a);planeLine(2600,16,0,420,0xd1b96a);
+// Airport
+box(480,.18,105,420,.12,-520,0x56615f);box(410,.09,3,420,.25,-520,0xe9e8ce);for(let i=-220;i<220;i+=32)box(18,.08,1.8,420+i,.23,-520,0xffffff);
+box(150,12,80,150,6,-520,0xd8ddd9);box(120,5,62,150,15,-520,0xbac7c9);box(10,5,84,75,12,-520,0xffffff);box(10,5,84,225,12,-520,0xffffff);
+// City towers
+const rng=(n)=>{let x=Math.sin(n*999.91)*43758.5453;return x-Math.floor(x)};
+const palettes=[0xc8c0ad,0xb4c0bd,0xd8b79a,0x9ca9a6,0xcbd2cc];
+for(let i=0;i<260;i++){let gx=(rng(i*3)-.5)*1900,gz=(rng(i*3+1)-.5)*1900;if(Math.abs(gx-420)<280&&Math.abs(gz+520)<150)continue;if(Math.abs(gz)<150&&Math.abs(gx)>350)continue;let w=18+rng(i*7)*38,d=18+rng(i*8)*38,h=25+rng(i*9)*Math.min(210,110+Math.sqrt(gx*gx+gz*gz*.4)/5);if(rng(i*11)>.87)h*=1.7;box(w,h,d,gx,h/2,gz,palettes[i%palettes.length]);if(h>65){for(let y=14;y<h-5;y+=12)box(w+.6,1.5,d+.6,gx,y,gz,0x8eb0bc)}}
+// Trees
+for(let i=0;i<180;i++){let x=(rng(i+500)-.5)*2200,z=(rng(i+700)-.5)*2200;if((x>-650&&x<650&&z>-650&&z<650))continue;if(rng(i)>0.35){box(2,8,2,x,4,z,0x6a4b32);let c=new THREE.Mesh(new THREE.ConeGeometry(8+rng(i)*5,22,7),new THREE.MeshLambertMaterial({color:i%3?0x477d45:0x5e914a}));c.position.set(x,20,z);c.castShadow=true;scene.add(c)}}
+// Clouds
+for(let i=0;i<35;i++){let g=new THREE.Group();for(let j=0;j<5;j++){let c=new THREE.Mesh(new THREE.SphereGeometry(24+rng(i*8+j)*18,10,7),new THREE.MeshLambertMaterial({color:0xf7f8ef,transparent:true,opacity:.92}));c.position.set(j*24-rng(j)*15,rng(i+j)*12,rng(j*4)*10);c.scale.y=.55;g.add(c)}g.position.set((rng(i+20)-.5)*2300,380+rng(i+40)*180,(rng(i+60)-.5)*2300);scene.add(g);clouds.push(g)}
+// Plane
+plane=new THREE.Group();const mat=new THREE.MeshLambertMaterial({color:0xe9edf0});const red=new THREE.MeshLambertMaterial({color:0xc94b3d});
+let fus=new THREE.Mesh(new THREE.CylinderGeometry(6,9,48,12),mat);fus.rotation.z=Math.PI/2;plane.add(fus);let nose=new THREE.Mesh(new THREE.ConeGeometry(6,10,12),mat);nose.rotation.z=-Math.PI/2;nose.position.x=29;plane.add(nose);
+let wing=new THREE.Mesh(new THREE.BoxGeometry(16,2,92),mat);wing.position.x=-3;wing.castShadow=true;plane.add(wing);let tailWing=new THREE.Mesh(new THREE.BoxGeometry(8,1.5,38),mat);tailWing.position.x=-21;plane.add(tailWing);let tail=new THREE.Mesh(new THREE.BoxGeometry(12,18,2),red);tail.position.set(-20,8,0);tail.rotation.z=-.15;plane.add(tail);for(let z of [-2,2]){let eng=new THREE.Mesh(new THREE.CylinderGeometry(4,5,10,10),red);eng.rotation.z=Math.PI/2;eng.position.set(4, -4,z*27);plane.add(eng)}
+plane.position.set(420,650,-120);plane.rotation.y=-Math.PI/2;scene.add(plane);
+
+let speed=124,throttle=.72,alt=650,pitch=0,roll=0,heading=-Math.PI/2,keys={},started=false,clock=0;
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLower]=='r')reset()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+function reset(){plane.position.set(420,650,-120);speed=124;throttle=.72;pitch=0;roll=0;heading=-Math.PI/2}
+for(let id of ['left','right','up','down']){let b=document.getElementById(id);let key=id=='left'?'a':id=='right'?'d':id=='up'?'w':'s';b.addEventListener('pointerdown',e=>{e.preventTarget;keys[key]=true});b.addEventListener('pointerup',()=>keys[key]=false);b.addEventListener('pointerleave',()=>keys[key]=false)}
+document.getElementById('resetBtn').onclick=reset;document.getElementById('flyBtn').onclick=()=>{started=true;document.getElementById('start').style.display='none';reset()};
+function animate(){requestAnimationFrame(animate);let dt=Math.min(.02,(clock?performance.now()-clock:16)/1000);clock=performance.now();if(started){if(keys.shift)throttle=Math.min(1,throttle+.25*dt);if(keys.control)throttle=Math.max(.25,throttle-.25*dt);if(keys.w)pitch=Math.max(-.55,pitch-.25*dt);else if(keys.s)pitch=Math.min(.55,pitch+.25*dt);else pitch*=.985;if(keys.a)roll=Math.min(.65,roll+.9*dt);else if(keys.d)roll=Math.max(-.65,roll-.9*dt);else roll*=.985;if(keys.a)heading+=.32*dt*speed/120;if(keys.d)heading-=.32*dt*speed/120;speed+=(throttle*168-105-speed)*dt*.18;alt+=(-pitch*speed*1.5)*dt;if(alt<25){alt=25;speed*=.99;if(Math.abs(pitch)>.35)speed*=.92}if(alt>1400)alt=1400;plane.position.y=alt;plane.position.x+=Math.sin(-heading)*speed*dt*.42;plane.position.z+=Math.cos(-heading)*speed*dt*.42;if(plane.position.x<-1250)plane.position.x=-1250;if(plane.position.x>1250)plane.position.x=1250;if(plane.position.z<-1250)plane.position.z=-1250;if(plane.position.z>1250)plane.position.z=1250;plane.rotation.set(pitch,heading,roll)}
+let fx=Math.sin(-heading),fz=Math.cos(-heading);camera.position.set(plane.position.x-fx*155+Math.cos(-heading)*25,plane.position.y+70,plane.position.z-fz*155+Math.sin(-heading)*25);camera.lookAt(plane.position.x+fx*120,plane.position.y+pitch*90,plane.position.z+fz*120);
+document.getElementById('speed').textContent=Math.round(speed);document.getElementById('alt').textContent=Math.round(alt);document.getElementById('thr').textContent=Math.round(throttle*100)+'%';let deg=((heading*180/Math.PI)%360+360)%360;let dir=deg>315||deg<45?'N':deg<135?'E':deg<225?'S':'W';document.getElementById('heading').textContent=dir+' · '+String(Math.round(deg)).padStart(3,'0')+'°';document.getElementById('stall').style.display=speed<55?'block':'none';renderer.render(scene,camera)}
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});animate();
+</script>
+</body>
+</html>
