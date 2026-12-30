@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#bfe9f1">
+  <link rel="icon" href="data:,">
+  <title>POWDER RUN — Alpine arcade</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="game-shell">
+    <div id="game-canvas"></div>
+    <div class="vignette"></div>
+    <div class="grain"></div>
+
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Powder Run home"><span class="brand-mark">P</span><span>POWDER<span class="brand-light">RUN</span></span></a>
+      <div class="run-status"><span class="live-dot"></span><span id="status-text">MOUNTAIN OPEN</span></div>
+      <button class="sound-button" id="sound-toggle" aria-label="Toggle sound"><span class="sound-icon">♪</span><span class="sound-label">SOUND ON</span></button>
+    </header>
+
+    <section class="hud" id="hud" aria-live="polite">
+      <div class="hud-stat distance-stat"><span class="stat-label">DISTANCE</span><div><strong id="distance">000</strong><small>m</small></div><div class="distance-track"><i id="distance-fill"></i></div></div>
+      <div class="hud-stat speed-stat"><span class="stat-label">SPEED</span><div><strong id="speed">0</strong><small>km/h</small></div></div>
+      <div class="hud-stat score-stat"><span class="stat-label">RUN SCORE</span><div><strong id="score">000000</strong><span class="score-star">✦</span></div></div>
+    </section>
+
+    <div class="combo-pop" id="combo-pop">NICE LINE! <b>+250</b></div>
+    <div class="center-reticle"><span></span></div>
+    <div class="bottom-hint" id="bottom-hint"><span class="keycap">A</span><span class="keycap">D</span><span>to carve</span><span class="hint-separator">·</span><span class="keycap wide">SPACE</span><span>to jump</span></div>
+
+    <section class="screen screen-start" id="start-screen">
+      <div class="start-copy">
+        <div class="eyebrow"><span class="eyebrow-line"></span>THE MOUNTAIN IS YOURS</div>
+        <h1>CHASE<br><span>THE</span> POWDER<span class="title-period">.</span></h1>
+        <p>Drop in. Find your line. Don't eat snow.</p>
+        <button class="play-button" id="play-button"><span>START YOUR RUN</span><span class="play-arrow">↗</span></button>
+        <div class="start-foot"><span>01</span><span class="foot-line"></span><span>ENDLESS ALPINE</span></div>
+      </div>
+      <div class="start-side"><span class="vertical-label">FRESH TRACKS ONLY — 2025</span></div>
+      <div class="control-card"><div class="control-title">YOUR KIT</div><div class="control-row"><span class="control-symbol">← →</span><span>CARVE</span></div><div class="control-row"><span class="control-symbol">SPACE</span><span>OLLIE</span></div><div class="control-row"><span class="control-symbol">SHIFT</span><span>GO FAST</span></div></div>
+    </section>
+
+    <section class="screen screen-crash hidden" id="crash-screen">
+      <div class="result-card"><div class="eyebrow"><span class="eyebrow-line"></span>THAT'S A WRAP</div><h2 id="result-title">CATCH<br>YOUR <span>BREATH.</span></h2><p id="result-copy">The mountain always gets another run.</p><div class="result-stats"><div><small>DISTANCE</small><strong id="final-distance">0m</strong></div><div><small>RUN SCORE</small><strong id="final-score">0</strong></div></div><button class="play-button" id="again-button"><span>RUN IT BACK</span><span class="play-arrow">↗</span></button></div>
+    </section>
+
+    <div class="touch-controls" id="touch-controls"><button class="touch-btn" data-steer="-1" aria-label="Steer left">‹</button><button class="touch-btn jump-btn" id="touch-jump" aria-label="Jump">↑<small>JUMP</small></button><button class="touch-btn" data-steer="1" aria-label="Steer right">›</button></div>
+    <div class="toast" id="toast"></div>
+  </main>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
