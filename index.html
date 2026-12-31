@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0c1b26">
+  <meta name="description" content="Skylark — a hand-flown 2D flight simulator along the coast of Cape Verano.">
+  <title>Skylark — A 2D Flight Sim</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app" data-state="menu">
+    <canvas id="scene" aria-label="Skylark flight scene"></canvas>
+    <div class="screen-fx" aria-hidden="true"></div>
+
+    <!-- MENU -->
+    <section id="menu" class="menu" aria-label="Main menu">
+      <header class="masthead">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none">
+              <circle cx="20" cy="20" r="18.5" stroke="currentColor" stroke-width="1.1" opacity=".5"/>
+              <path d="M8 23.5 31 10l-8.5 19-4.6-7.6L8 23.5Z" fill="currentColor"/>
+            </svg>
+          </span>
+          <div class="brand-text">
+            <span class="brand-name">Skylark</span>
+            <span class="brand-sub">Coastal Air Service · Cape Verano</span>
+          </div>
+        </div>
+        <button class="icon-btn glass menu-sound" data-sound-toggle aria-label="Toggle sound" aria-pressed="false">
+          <svg class="ico-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5l4.5 3.7V5.8L7.5 9.5H4Z"/><path d="M15.5 9a4.3 4.3 0 0 1 0 6"/><path d="M18 6.5a7.8 7.8 0 0 1 0 11"/></svg>
+          <svg class="ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5l4.5 3.7V5.8L7.5 9.5H4Z"/><path d="m16 9.5 5 5m0-5-5 5"/></svg>
+        </button>
+      </header>
+
+      <div class="hero">
+        <p class="eyebrow"><span class="eyebrow-line"></span>A hand-flown 2D flight sim</p>
+        <h1>Chase the<br><em>golden hour.</em></h1>
+        <p class="lede">Three hand-built routes over Cape Verano. Read the weather, thread the sky marks, and set her down soft as a stamp.</p>
+        <div class="start-row">
+          <button id="btn-start" class="btn-start" aria-label="Start">
+            <span>Start</span>
+            <span class="btn-start-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12 5l7 7-7 7"/></svg>
+            </span>
+          </button>
+          <div class="start-meta">
+            <span class="start-meta-label">Now boarding</span>
+            <strong id="start-route-label">01 — First Light</strong>
+          </div>
+        </div>
+      </div>
+
+      <aside class="route-picker" aria-label="Choose a flight route">
+        <div class="route-picker-head">
+          <span>Flight routes</span>
+          <span class="route-count">03 · Cape Verano</span>
+        </div>
+        <div id="route-cards" class="route-cards"></div>
+      </aside>
+
+      <footer class="menu-foot">
+        <div class="controls-legend desktop-legend" aria-label="Keyboard controls">
+          <span class="legend-title">Fly with</span>
+          <span class="legend-item"><kbd>↑</kbd><kbd>↓</kbd> Pitch</span>
+          <span class="legend-item"><kbd>←</kbd><kbd>→</kbd> Throttle</span>
+          <span class="legend-item"><kbd>P</kbd> Pause</span>
+        </div>
+        <div class="controls-legend touch-legend" aria-label="Touch controls">
+          <span class="legend-title">Touch</span>
+          <span class="legend-item">Hold ▲▼ to pitch</span>
+          <span class="legend-item">Drag the throttle on the right</span>
+        </div>
+        <div class="pilot-log">
+          <span class="pilot-log-label">Pilot log</span>
+          <span id="pilot-log-text">No routes stamped yet</span>
+          <span class="pilot-stars" id="pilot-log-stars" aria-hidden="true"></span>
+        </div>
+      </footer>
+    </section>
+
+    <!-- IN-FLIGHT HUD -->
+    <section id="hud" class="hud" aria-hidden="true">
+      <header class="hud-top">
+        <div class="mission-chip glass">
+          <span class="chip-num" id="chip-num">01</span>
+          <div class="chip-text">
+            <strong id="chip-name">First Light</strong>
+            <span id="chip-sub">The Coastal Mail · Dawn</span>
+          </div>
+        </div>
+
+        <div class="flight-plan glass" id="flight-plan">
+          <div class="plan-head">
+            <span class="plan-next" id="plan-next">GATE 01 / 05</span>
+            <span class="plan-dist" id="plan-dist">400 m</span>
+          </div>
+          <div class="plan-track" id="plan-track"></div>
+        </div>
+
+        <div class="hud-actions">
+          <button class="icon-btn glass" data-sound-toggle aria-label="Toggle sound" aria-pressed="false">
+            <svg class="ico-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5l4.5 3.7V5.8L7.5 9.5H4Z"/><path d="M15.5 9a4.3 4.3 0 0 1 0 6"/><path d="M18 6.5a7.8 7.8 0 0 1 0 11"/></svg>
+            <svg class="ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5l4.5 3.7V5.8L7.5 9.5H4Z"/><path d="m16 9.5 5 5m0-5-5 5"/></svg>
+          </button>
+          <button class="icon-btn glass" id="btn-pause" aria-label="Pause flight">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M9 6v12M15 6v12"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="mobile-hud glass" id="mobile-hud">
+        <div><span>SPD</span><b id="m-spd">187</b><i>km/h</i></div>
+        <div><span>ALT</span><b id="m-alt">158</b><i>m</i></div>
+        <div><span>V/S</span><b id="m-vs">+0.0</b><i>m/s</i></div>
+        <div><span>THR</span><b id="m-thr">58</b><i>%</i></div>
+      </div>
+
+      <div class="hud-alert" id="hud-alert" role="status"></div>
+      <div class="toast-layer" id="toast-layer" aria-live="polite"></div>
+
+      <aside class="landing-card glass" id="landing-card" hidden>
+        <div class="lc-head"><span>Landing check</span><b id="lc-dist">0.6 km</b></div>
+        <div class="lc-row" id="lc-speed"><i></i><span>Speed</span><b>182 km/h</b></div>
+        <div class="lc-row" id="lc-sink"><i></i><span>Descent</span><b>3.1 m/s</b></div>
+        <div class="lc-row" id="lc-att"><i></i><span>Attitude</span><b>Level</b></div>
+        <div class="lc-foot" id="lc-foot">Clear to land</div>
+      </aside>
+
+      <div class="coach" id="coach">
+        <span class="coach-text" id="coach-text"></span>
+      </div>
+
+      <div class="flight-deck glass" id="flight-deck">
+        <div class="gauge" id="gauge-asi">
+          <div class="dial" id="dial-asi"></div>
+          <div class="gauge-read"><span>Air speed</span><b><span id="val-spd">187</span><i>km/h</i></b></div>
+        </div>
+        <div class="gauge" id="gauge-att">
+          <div class="dial" id="dial-att"></div>
+          <div class="gauge-read"><span>Attitude</span><b><span id="val-att">+0°</span></b></div>
+        </div>
+        <div class="gauge" id="gauge-alt">
+          <div class="dial" id="dial-alt"></div>
+          <div class="gauge-read"><span>Altitude</span><b><span id="val-alt">158</span><i>m</i></b></div>
+        </div>
+        <div class="gauge" id="gauge-vs">
+          <div class="dial" id="dial-vs"></div>
+          <div class="gauge-read"><span>Vertical speed</span><b><span id="val-vs">+0.0</span><i>m/s</i></b></div>
+        </div>
+        <div class="deck-sep" aria-hidden="true"></div>
+        <div class="throttle-side">
+          <div class="thr-head"><span>Throttle</span><b id="val-thr">58%</b></div>
+          <div class="thr-bar" id="thr-bar" role="slider" aria-label="Throttle" aria-valuemin="0" aria-valuemax="100" aria-valuenow="58" tabindex="0">
+            <div class="thr-fill" id="thr-fill"></div>
+            <div class="thr-knob" id="thr-knob"></div>
+          </div>
+          <div class="thr-foot"><span>Idle</span><span>Full</span></div>
+          <div class="status-row"><span class="status-dot" id="status-dot"></span><span id="val-status">Cruise</span></div>
+        </div>
+      </div>
+
+      <div class="touch-layer" id="touch-layer">
+        <div class="touch-pitch">
+          <button class="touch-btn" id="touch-up" aria-label="Climb">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 15 7-7 7 7"/></svg>
+            <span>Climb</span>
+          </button>
+          <button class="touch-btn" id="touch-down" aria-label="Dive">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 9 7 7 7-7"/></svg>
+            <span>Dive</span>
+          </button>
+        </div>
+        <div class="touch-throttle glass">
+          <div class="tt-top"><span>Thr</span><b id="tt-value">58%</b></div>
+          <div class="tt-track" id="tt-track" aria-label="Throttle">
+            <div class="tt-fill" id="tt-fill"></div>
+            <div class="tt-knob" id="tt-knob"></div>
+          </div>
+          <div class="tt-ends"><span>Full</span><span>Idle</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAUSE -->
+    <div class="overlay" id="overlay-pause" hidden>
+      <div class="sheet pause-sheet" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+        <p class="sheet-eyebrow">Flight deck</p>
+        <h2 id="pause-title">Paused <em>mid-air.</em></h2>
+        <p class="sheet-sub" id="pause-sub">First Light · 0:00</p>
+        <div class="controls-grid">
+          <div class="ctrl-group">
+            <h3>Keyboard</h3>
+            <div class="ctrl-row"><span><kbd>↑</kbd> or <kbd>W</kbd></span><b>Raise the nose</b></div>
+            <div class="ctrl-row"><span><kbd>↓</kbd> or <kbd>S</kbd></span><b>Lower the nose</b></div>
+            <div class="ctrl-row"><span><kbd>→</kbd> or <kbd>D</kbd></span><b>Open the throttle</b></div>
+            <div class="ctrl-row"><span><kbd>←</kbd> or <kbd>A</kbd></span><b>Ease the throttle</b></div>
+            <div class="ctrl-row"><span><kbd>P</kbd> / <kbd>Esc</kbd></span><b>Pause the flight</b></div>
+            <div class="ctrl-row"><span><kbd>M</kbd></span><b>Mute the radio</b></div>
+          </div>
+          <div class="ctrl-group">
+            <h3>How to land</h3>
+            <p class="tip">Settle onto the 5° glide path, keep the wings level, and cross the threshold <b>under 230 km/h</b> with a descent softer than <b>8.5 m/s</b>. Brakes engage as soon as the wheels touch.</p>
+            <p class="tip">In the air, let go of the stick and the kite trims herself level. She stalls below <b>83 km/h</b> — lower the nose to regain flying speed.</p>
+          </div>
+        </div>
+        <div class="sheet-actions">
+          <button class="btn primary" id="pause-resume">Resume flight</button>
+          <button class="btn ghost" id="pause-restart">Restart route</button>
+          <button class="btn text" id="pause-quit">Back to hangar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CRASH -->
+    <div class="overlay" id="overlay-crash" hidden>
+      <div class="sheet crash-sheet" role="dialog" aria-modal="true" aria-labelledby="crash-title">
+        <p class="sheet-eyebrow danger">Mayday</p>
+        <h2 id="crash-title">Down over the cape.</h2>
+        <p class="sheet-sub" id="crash-reason">The coast came up a little too fast.</p>
+        <p class="crash-tip" id="crash-tip"></p>
+        <div class="sheet-actions">
+          <button class="btn primary" id="crash-resume">Resume flight</button>
+          <button class="btn ghost" id="crash-restart">Restart route</button>
+          <button class="btn text" id="crash-quit">Back to hangar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROUTE COMPLETE -->
+    <div class="overlay" id="overlay-result" hidden>
+      <div class="sheet result-sheet" role="dialog" aria-modal="true" aria-labelledby="result-title">
+        <div class="stamp" aria-hidden="true">
+          <span>Skylark</span>
+          <span class="stamp-big">Air Mail</span>
+          <span>Delivered</span>
+          <span>Cape Verano</span>
+        </div>
+        <p class="sheet-eyebrow">Route complete</p>
+        <h2 id="result-title">Safe on <em>the ground.</em></h2>
+        <p class="sheet-sub" id="result-sub">First Light · Halcyon Strip</p>
+        <div class="stars" id="result-stars" aria-label="Route rating"></div>
+        <div class="stats-grid">
+          <div><span>Sky marks</span><b id="stat-gates">5 / 5</b></div>
+          <div><span>Landing</span><b id="stat-landing">Smooth</b></div>
+          <div><span>Flight time</span><b id="stat-time">1:24</b></div>
+          <div><span>Score</span><b id="stat-score">1,240</b></div>
+        </div>
+        <p class="result-note" id="result-note"></p>
+        <div class="sheet-actions" id="result-actions">
+          <button class="btn primary" id="result-next">Next route</button>
+          <button class="btn ghost" id="result-again">Fly again</button>
+          <button class="btn text" id="result-quit">Back to hangar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/routes.js" defer></script>
+  <script src="js/game.js" defer></script>
+</body>
+</html>
