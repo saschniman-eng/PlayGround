@@ -1,0 +1,12 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>BLOCKSTRIKE</title><link rel="stylesheet" href="style.css"></head><body>
+<div id="game"><canvas id="c"></canvas>
+<div class="topbar"><div class="brand"><b>BLOCK</b><span>STRIKE</span></div><div id="wind"><small>WIND</small><b>←  2.4</b></div><div class="round">ROUND <b id="round">1</b> / 5</div></div>
+<div class="health left"><span class="team cyan">BLUE</span><div class="bar"><i id="hp1"></i></div><b id="hpn1">100</b></div>
+<div class="health right"><span class="team orange">RED</span><div class="bar"><i id="hp2"></i></div><b id="hpn2">100</b></div>
+<div id="turnBadge">YOUR TURN</div>
+<div id="weapon" class="weapon"><div class="cross"></div><div class="label">GRENADE <kbd>1</kbd></div></div>
+<div id="power"><div id="powerFill"></div></div>
+<div class="buildbar"><button id="wall" class="active"><canvas width="42" height="42"></canvas><span>Q</span><b>WALL</b></button><button id="floor"><canvas width="42" height="42"></canvas><span>E</span><b>FLOOR</b></button><button id="ramp"><canvas width="42" height="42"></canvas><span>R</span><b>RAMP</b></button></div>
+<div id="hint">HOLD <b>SPACE</b> TO AIM &nbsp;•&nbsp; RELEASE TO FIRE</div><div id="toast"></div></div>
+<script src="game.js"></script></body></html>
