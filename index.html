@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mythic Chess</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">♛</div>
+        <div>
+          <p class="eyebrow">MYTHIC ARENA</p>
+          <h1>Mythic Chess</h1>
+        </div>
+      </div>
+      <div class="turn-card">
+        <span class="turn-dot" id="turnDot"></span>
+        <div><small>CURRENT TURN</small><strong id="turnLabel">Ivory</strong></div>
+      </div>
+      <button class="icon-btn" id="soundBtn" aria-label="Toggle sound">♪</button>
+      <button class="icon-btn" id="newBtn" aria-label="New game">↻</button>
+    </header>
+
+    <section class="game-layout">
+      <aside class="players">
+        <article class="player-card" id="blackCard">
+          <div class="avatar black-avatar">♚</div>
+          <div class="player-info"><small>ONYX</small><strong>Shadow</strong></div>
+          <div class="captured" id="blackCaptured"></div>
+        </article>
+
+        <div class="battle-log" id="battleLog">
+          <div class="log-title"><span>Battle log</span><span id="moveCount">0 moves</span></div>
+          <div id="logItems"><p class="log-empty">The match begins…</p></div>
+        </div>
+
+        <article class="player-card active" id="whiteCard">
+          <div class="avatar white-avatar">♔</div>
+          <div class="player-info"><small>IVORY</small><strong>Dawn</strong></div>
+          <div class="captured" id="whiteCaptured"></div>
+        </article>
+      </aside>
+
+      <section class="board-shell">
+        <div class="board" id="board" aria-label="Chess board"></div>
+      </section>
+
+      <aside class="pieces-panel">
+        <div class="panel-heading"><span>Mythic pieces</span><small>NEW</small></div>
+        <article class="piece-guide">
+          <div class="guide-icon falcon">♞</div>
+          <div><strong>Falcon</strong><p>Leaps in an L: 2×1 or 1×2. Can jump over pieces.</p></div>
+        </article>
+        <article class="piece-guide">
+          <div class="guide-icon guardian">♜</div>
+          <div><strong>Guardian</strong><p>Moves 1 or 2 squares straight, but cannot jump.</p></div>
+        </article>
+        <article class="piece-guide">
+          <div class="guide-icon mage">♝</div>
+          <div><strong>Mage</strong><p>Moves 1 or 2 squares diagonally, but cannot jump.</p></div>
+        </article>
+        <div class="rule-note"><span>✦</span><p><strong>Realm rule</strong><br />All custom pieces can attack, capture, and defend normally.</p></div>
+      </aside>
+    </section>
+  </main>
+
+  <div class="modal" id="gameModal">
+    <div class="modal-card">
+      <div class="modal-crown">♛</div>
+      <h2 id="modalTitle">Checkmate</h2>
+      <p id="modalText">Ivory wins the realm.</p>
+      <button id="playAgainBtn">Play again</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
