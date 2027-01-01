@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#11151b">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%2311151b'/%3E%3Cpath d='M12 13h23v8H21v7h12v8H21v15h-9zm28 0h12v8h-4v30H40z' fill='%23d9ff5f'/%3E%3C/svg%3E">
+  <title>TurboVault — Neon Garage</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="rail">
+      <a class="brand" href="#home" aria-label="TurboVault home"><span class="brand-mark">T<span>V</span></span><span class="brand-name">TURBO<span>VAULT</span></span></a>
+      <div class="rail-label">YOUR GARAGE</div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-view="garage"><span class="nav-icon">◈</span><span>Pack opener</span><span class="nav-dot"></span></button>
+        <button class="nav-item" data-view="collection"><span class="nav-icon">▦</span><span>My collection</span><span class="nav-count" id="nav-count">0</span></button>
+      </nav>
+      <div class="rail-bottom"><div class="season-card"><div class="season-glow"></div><div class="season-caption">SEASON 01</div><strong>AFTER<br>HOURS</strong><div class="season-track"><i></i></div><span id="season-progress">0 / 12 cars</span></div><div class="rail-footer"><span class="online-dot"></span> GARAGE ONLINE <span>v1.0</span></div></div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar"><div class="mobile-brand"><span class="brand-mark">T<span>V</span></span><span>TURBOVAULT</span></div><div class="top-location"><span class="location-mark">⌖</span> NEON DISTRICT <span class="location-sep">/</span> <b id="header-location">PACK BAY</b></div><div class="wallet"><div class="wallet-chip"><span class="coin-icon">◉</span><span id="coins">500</span><small>CR</small></div><div class="wallet-chip shard-chip"><span class="shard-icon">✦</span><span id="shards">0</span><small>SH</small></div><button class="sound-btn" id="sound-toggle" title="Toggle sound" aria-label="Toggle sound">♫</button></div></header>
+
+      <section class="view active" id="garage-view">
+        <div class="hero-row"><div><div class="eyebrow"><span></span> THE ENGINE IS RUNNING</div><h1>FIND YOUR<br><em>LEGEND.</em></h1><p class="hero-copy">Every pack hides a new ride. Some are built different.</p></div><div class="hero-stats"><div class="stat"><span>COLLECTED</span><strong id="hero-collected">0<span>/12</span></strong></div><div class="stat-divider"></div><div class="stat"><span>BEST PULL</span><strong class="best-pull" id="best-pull">—</strong></div></div></div>
+        <div class="content-grid">
+          <div class="opener-column">
+            <div class="section-heading"><div><span class="section-kicker">01 — CHOOSE YOUR DROP</span><h2>THE NIGHT SHIFT</h2></div><span class="live-pill"><i></i> LIMITED RUN</span></div>
+            <div class="pack-stage" id="pack-stage">
+              <div class="stage-lines"></div><div class="stage-noise"></div><div class="stage-scan"></div>
+              <div class="stage-label"><span>TV / 001</span><span>PREMIUM DROP</span></div>
+              <div class="pack-art" id="pack-art" aria-label="Night Shift card pack"><div class="pack-shadow"></div><div class="pack-back"></div><div class="pack-front"><div class="pack-streak streak-one"></div><div class="pack-streak streak-two"></div><div class="pack-symbol">✦</div><div class="pack-logo">TURBO<span>VAULT</span></div><div class="pack-title">NIGHT<br><b>SHIFT</b></div><div class="pack-car">◢━▰━━◣</div><div class="pack-bottom"><span>3 CARDS</span><span>EDITION 01</span></div></div></div>
+              <div class="stage-spark spark-a">✧</div><div class="stage-spark spark-b">✦</div><div class="stage-spark spark-c">·</div><div class="stage-floor"></div>
+              <div class="stage-caption"><span class="stage-pip"></span> 12 RIDES • 4 RARITY TIERS • 6 SPECIAL FEATURES</div>
+            </div>
+            <div class="pack-controls"><div class="pack-price"><span class="price-icon">◉</span><div><strong>120 CR</strong><small>3 cards per pack</small></div></div><button class="open-btn" id="open-pack"><span>OPEN PACK</span><b>↗</b></button><button class="free-btn" id="free-pack"><span>✦</span> DAILY DROP</button></div>
+            <div class="drop-info"><div class="drop-title">DROP RATES <span>✧</span></div><div class="rarity-rates"><div><i class="rate-dot common"></i><span>COMMON</span><b>55%</b></div><div><i class="rate-dot rare"></i><span>RARE</span><b>28%</b></div><div><i class="rate-dot epic"></i><span>EPIC</span><b>13%</b></div><div><i class="rate-dot legend"></i><span>LEGENDARY</span><b>4%</b></div></div></div>
+          </div>
+          <aside class="right-column"><div class="feature-card"><div class="feature-head"><span class="section-kicker">GARAGE INTEL</span><span class="intel-icon">⌁</span></div><h3>BUILT TO<br>BREAK LIMITS.</h3><p>Every ride comes with its own special feature. Collect them all to build your dream lineup.</p><div class="feature-divider"></div><div class="feature-list"><div><span class="feature-icon boost">↗</span><span><b>OVERDRIVE</b><small>+12 top speed</small></span></div><div><span class="feature-icon drift">⤿</span><span><b>GHOST DRIFT</b><small>Bonus rare chance</small></span></div><div><span class="feature-icon shield">◇</span><span><b>PRISM COAT</b><small>1.5× collection XP</small></span></div></div><div class="feature-foot"><span>FEATURES ARE ALWAYS ON</span><span class="pulse-dot"></span></div></div><div class="recent-panel"><div class="recent-heading"><span class="section-kicker">RECENTLY DISCOVERED</span><button id="view-all">VIEW ALL ↗</button></div><div class="recent-cards" id="recent-cards"><div class="empty-collection"><span>▧</span><p>Your next favorite ride<br>is one pack away.</p></div></div></div><div class="tip-card"><span class="tip-star">✦</span><span><b>GARAGE TIP</b><small>Duplicates convert to shards. No ride goes to waste.</small></span></div></aside>
+        </div>
+      </section>
+
+      <section class="view" id="collection-view">
+        <div class="collection-top"><div><div class="eyebrow"><span></span> YOUR PERSONAL LINEUP</div><h1>THE <em>ROSTER.</em></h1><p class="hero-copy">Every ride has a story. These are yours.</p></div><div class="collection-summary"><strong id="collection-count">0 <i>/ 12</i></strong><span>UNIQUE RIDES</span></div></div>
+        <div class="collection-tools"><div class="filter-tabs" role="group" aria-label="Filter collection"><button class="filter active" data-filter="all">ALL <span id="filter-all">12</span></button><button class="filter" data-filter="legendary">LEGENDARY</button><button class="filter" data-filter="epic">EPIC</button><button class="filter" data-filter="rare">RARE</button><button class="filter" data-filter="common">COMMON</button></div><div class="sort-label">SORT <b>RARITY ↓</b></div></div>
+        <div class="collection-grid" id="collection-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="opening-modal" aria-hidden="true"><div class="opening-modal"><div class="modal-top"><span class="section-kicker">NIGHT SHIFT / EDITION 01</span><button class="close-modal" id="close-modal" aria-label="Close">×</button></div><div class="opening-title"><span class="eyebrow"><span></span> PACK OPENED</span><h2>WHAT'S IN<br><em>THE BOX?</em></h2><p id="opening-subtitle">Tap each card to reveal your ride.</p></div><div class="reveal-slots" id="reveal-slots"></div><div class="modal-actions"><button class="reveal-all-btn" id="reveal-all">REVEAL ALL <span>✦</span></button><button class="collect-btn" id="collect-btn" disabled>COLLECT RIDES <span>↗</span></button></div><div class="pack-flare"></div></div></div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="game.js"></script>
+</body>
+</html>
